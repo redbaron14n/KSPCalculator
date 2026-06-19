@@ -1,5 +1,6 @@
 *
 
 !.gitignore
+!calculator.py
 !planet_classfile.py
 !planets.py
