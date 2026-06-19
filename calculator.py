@@ -1,4 +1,5 @@
 from planet_classfile import Planet
+from planets import planets
 import math
 
 
@@ -10,11 +11,11 @@ STD_GRAV_ACCEL: float = 9.81 # m/s^2, the standard gravitational acceleration on
 def calc_deltav(isp: float, m0: float, mf: float) -> float:
 
     """
-    Calculates the delta-v (change in velocity) using the Tsiolkovsky rocket equation.
+    Calculates the delta-v using the Tsiolkovsky rocket equation.
 
     :param isp: The specific impulse of the engine in seconds.
-    :param m0: The initial mass of the spacecraft (including fuel) in kilograms.
-    :param mf: The final mass of the spacecraft (after burning fuel) in kilograms.
+    :param m0: The initial mass of the spacecraft in kilograms.
+    :param mf: The final mass of the spacecraft in kilograms.
     :return: The delta-v in meters per second.
     """
 
@@ -53,3 +54,47 @@ def calc_ydhms_time(seconds: float) -> tuple[int, int, int, int, float]:
     seconds %= 60
 
     return years, days, hours, minutes, seconds
+
+
+def calc_hohmann(planet: Planet, alt1: float, alt2: float) -> tuple[float, float]:
+
+    """
+    Calculates the delta-v required for a Hohmann transfer between two circular orbits around a planet.
+
+    :param planet: The Planet object representing the celestial body being orbited.
+    :param alt1: The altitude of the initial orbit in meters.
+    :param alt2: The altitude of the final orbit in meters.
+    :return: A tuple containing the delta-v for the first burn and the second burn in meters per second.
+    """
+
+    r1 = planet.radius + alt1
+    r2 = planet.radius + alt2
+    sma = (r1 + r2) / 2
+    delta_v1 = math.sqrt(planet.std_grav_param / r1) * abs(math.sqrt(r2 / sma) - 1)
+    delta_v2 = math.sqrt(planet.std_grav_param / r2) * abs(math.sqrt(r1 / sma) - 1)
+    return delta_v1, delta_v2
+
+
+def calc_res_orbit(planet: Planet, alt: float, num_sat: int, dive: bool = False) -> tuple[float, float, float]:
+
+    """
+    Calculates the altitude and orbital period of a resonant orbit around a planet.
+
+    :param planet: The Planet object representing the celestial body being orbited.
+    :param alt: The altitude of the satellites' orbit in meters.
+    :param num_sat: The number of satellites to be placed into the desired orbit.
+    :param dive: A boolean indicating whether the resonant orbit should be a "dive" orbit with apoapsis at the desired altitude (True). Default is False with periapsis at the desired altitude.
+    :return: A tuple containing the apoapsis (periapsis if dive is True) of the resonant orbit in meters, its orbital period in seconds, and the delta-v to inject into the desired orbit from the resonant orbit.
+    """
+
+    mod = 0
+    if dive:
+        mod = 2
+    period_factor = (num_sat + 1 - mod) / num_sat # If dive: (n-1)/n, else: (n+1)/n
+    sma = (planet.radius + alt) * period_factor ** (2 / 3)
+    res_alt = 2 * (sma - planet.radius) - alt
+    period = calc_orb_period(planet, sma)
+    delta_v = calc_hohmann(planet, alt, res_alt)[0]
+    return res_alt, period, delta_v
+
+print(calc_res_orbit(planets["Kerbin"], 500e3, 4, dive=False))
