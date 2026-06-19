@@ -97,4 +97,22 @@ def calc_res_orbit(planet: Planet, alt: float, num_sat: int, dive: bool = False)
     delta_v = calc_hohmann(planet, alt, res_alt)[0]
     return res_alt, period, delta_v
 
-print(calc_res_orbit(planets["Kerbin"], 500e3, 4, dive=False))
+
+def calc_transfer_time(planet1: Planet, planet2: Planet, parent: Planet) -> float:
+
+    """
+    Calculates the time required for a Hohmann transfer between two planets using their semi-major axes.
+
+    :param planet1: The Planet object representing the departure planet.
+    :param planet2: The Planet object representing the destination planet.
+    :param parent: The Planet object representing the central body (e.g., the Sun).
+    :return: The time required for the transfer in seconds.
+    """
+
+    sma = (planet1.sma + planet2.sma) / 2
+    period = calc_orb_period(parent, sma)
+    return period / 2
+
+transit = calc_transfer_time(planets["Kerbin"], planets["Duna"], planets["Kerbol"])
+print(transit)
+print(calc_ydhms_time(transit))
