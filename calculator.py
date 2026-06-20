@@ -127,6 +127,8 @@ def calc_transfer_time(body1: Planet, body2: Planet) -> float:
         raise ValueError("The two bodies must orbit a parent.")
     if body1.parent is not body2.parent:
         raise ValueError("The two bodies must orbit the same parent.")
+    if body1.sma is None or body2.sma is None:
+        raise ValueError("The semi-major axes of the two bodies must be set.")
     sma = (body1.sma + body2.sma) / 2
     parent = planets[body1.parent]
     period = calc_orb_period(parent, sma)
@@ -153,6 +155,8 @@ def calc_lunar_transfer_time(planet: Planet, init_alt: float, moon: Planet, fina
         raise ValueError("The initial orbital altitude must be positive.")
     if final_alt < 0:
         raise ValueError("The final orbital altitude must be positive.")
+    if moon.sma is None:
+        raise ValueError("The semi-major axis of the satellite must be set.")
     sma = (init_alt + planet.radius + moon.sma + moon.radius + final_alt) / 2
     period = calc_orb_period(planet, sma)
     return period / 2
