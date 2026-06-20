@@ -6,6 +6,7 @@ planets: dict[str, Planet] = {}
 
 planets["Kerbol"] = Planet(
     name="Kerbol",
+    parent=None,
     radius=261.6e6,
     std_grav_param=1.1723328e18,
     mass=17.565459e27,
@@ -17,6 +18,7 @@ planets["Kerbol"] = Planet(
 
 planets["Kerbin"] = Planet(
     name="Kerbin",
+    parent = "Kerbol",
     radius=600e3,
     std_grav_param=3.5316e12,
     mass=52.915158e21,
@@ -26,8 +28,21 @@ planets["Kerbin"] = Planet(
 )
 
 
+planets["Minmus"] = Planet(
+    name="Minmus",
+    parent = "Kerbin",
+    radius=60e3,
+    std_grav_param=1.7658e9,
+    mass=26.45758e18,
+    sma = 47e6,
+    apoapsis = 47e6,
+    periapsis = 47e6
+)
+
+
 planets["Duna"] = Planet(
     name="Duna",
+    parent = "Kerbol",
     radius = 320e3,
     std_grav_param = 301.36321e9,
     mass = 4.5154270e21,
