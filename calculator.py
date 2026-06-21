@@ -162,4 +162,29 @@ def calc_lunar_transfer_time(planet: Planet, init_alt: float, moon: Planet, fina
     return period / 2
 
 
-print(calc_lunar_transfer_time(planets["Kerbin"], 80e3, planets["Minmus"], 2e6))
+def calc_ang_displacement(planet: Planet, time: float, rad: bool = False) -> float:
+
+    """
+    Assuming circular orbits, calculates the angular displacement of a body over a given time.
+
+    :param planet: The Planet object representing the celestial body.
+    :param time: The time over which to calculate the angular displacement.
+    :param rad: A boolean indicating whether the result should be in radians (True) or degrees (False). Default is False.
+    :return: The angular displacement.
+    """
+
+    if planet.sma is None:
+        raise ValueError("The semi-major axis of the body must be set.")
+    period = calc_orb_period(planet, planet.sma)
+    rads_travelled = 2 * math.pi * time / period
+    displacement = rads_travelled % (2 * math.pi)
+    if displacement > math.pi:
+        displacement -= 2 * math.pi
+    if not rad:
+        displacement = math.degrees(displacement)
+    return displacement
+
+
+time = calc_lunar_transfer_time(planets["Kerbin"], 80e3, planets["Minmus"], 2e6)
+print(calc_ydhms_time(time))
+print(calc_ang_displacement(planets["Minmus"], time))
